@@ -1,0 +1,14 @@
+# netlify.toml
+[build]
+  # This is the folder with your frontend files (HTML/CSS/PDF)
+  publish = "public"
+
+[functions]
+  # This is where your backend serverless function is located
+  directory = "netlify/functions"
+  # Include the large index folder with the function deployment
+  included_files = ["pdf_index/**"]
+
+# Set the Python version for the serverless functions
+[functions."*"]
+  runtime = "python3.11"

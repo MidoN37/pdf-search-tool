@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Search Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>PDF Search Tool</h1>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search the document...">
+            <div id="status">Ready.</div>
+        </div>
+        <div class="results-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="page-col">Page</th>
+                        <th>Context Snippet</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                    <!-- Results will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const resultsTableBody = document.getElementById('resultsTableBody');
+        const statusDiv = document.getElementById('status');
+        let searchTimeout;
+
+        searchInput.addEventListener('keyup', () => {
+            clearTimeout(searchTimeout);
+            const query = searchInput.value.trim();
+            if (query.length > 2) {
+                statusDiv.textContent = 'Searching...';
+                // Debounce the search to avoid too many requests
+                searchTimeout = setTimeout(() => performSearch(query), 300);
+            } else {
+                resultsTableBody.innerHTML = '';
+                statusDiv.textContent = 'Please type at least 3 characters.';
+            }
+        });
+
+        async function performSearch(query) {
+            // The URL for our serverless function on Netlify
+            const url = `/.netlify/functions/search?q=${encodeURIComponent(query)}`;
+            
+            try {
+                const response = await fetch(url);
+                const results = await response.json();
+                
+                if (response.status !== 200) {
+                    throw new Error(results.error || 'An unknown error occurred.');
+                }
+
+                displayResults(results);
+            } catch (error) {
+                statusDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        function displayResults(results) {
+            resultsTableBody.innerHTML = ''; // Clear old results
+            if (results.length === 0) {
+                statusDiv.textContent = `No results found.`;
+                return;
+            }
+
+            statusDiv.textContent = `Found ${results.length} results.`;
+            results.forEach(hit => {
+                const row = document.createElement('tr');
+                // The link will open the PDF to the correct page
+                row.innerHTML = `
+                    <td class="page-col">
+                        <a href="Merged_Official_Bulletins.pdf#page=${hit.page_number}" target="_blank">
+                            ${hit.page_number}
+                        </a>
+                    </td>
+                    <td>${hit.snippet}</td>
+                `;
+                resultsTableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
