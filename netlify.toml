@@ -1,14 +1,12 @@
 # netlify.toml
+
 [build]
-  # This is the folder with your frontend files (HTML/CSS/PDF)
+  # A simple command can help the build process discover all files.
+  command = "echo 'Build command running'"
   publish = "public"
 
 [functions]
-  # This is where your backend serverless function is located
   directory = "netlify/functions"
-  # Include the large index folder with the function deployment
   included_files = ["pdf_index/**"]
-
-# Set the Python version for the serverless functions
-[functions."*"]
-  runtime = "python3.11"
+  # Use a modern build image for Python functions for best compatibility.
+  image = "netlify/python-3.11"
