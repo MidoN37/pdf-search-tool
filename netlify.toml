@@ -1,21 +1,12 @@
 # netlify.toml
 
-# This section defines settings for the overall build process.
 [build]
-  # A simple command can help the build process discover all files.
   command = "echo 'Build command running'"
-  # This is the folder that gets deployed.
   publish = "public"
 
-# This section defines settings for ALL serverless functions.
 [functions]
-  # This is where Netlify looks for function source files.
   directory = "netlify/functions"
-  # This is crucial: it packages your large index folder with the function.
-  included_files = ["pdf_index/**"]
+  # We have temporarily removed the 'included_files' line for this test.
 
-# This section defines settings for a specific group of functions.
-# The "*" means these settings apply to all functions.
 [functions."*"]
-  # THIS is the correct way to specify the Python version.
   runtime = "python3.11"
